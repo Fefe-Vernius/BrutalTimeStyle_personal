@@ -11,7 +11,7 @@ function getWeatherFromCoords(pos) {
   var url = 'https://api.open-meteo.com/v1/forecast?latitude=' +
     lat + '&longitude=' + lon +
     '&current=temperature_2m,weathercode,is_day,uv_index' +
-    '&daily=temperature_2m_max,temperature_2m_min,weathercode' +
+    '&daily=temperature_2m_max,temperature_2m_min,weathercode,sunrise,sunset' +
     '&timezone=auto';
 
   console.log(url);
@@ -39,10 +39,16 @@ function getAndSendWeather(url) {
     var forecastLow = Math.round(json.daily.temperature_2m_min[0]);
     var forecastCode = json.daily.weathercode[0];
 
+    // Sunrise/sunset, used on-watch to drive the "night" dynamic theme.
+    // Open-Meteo returns these as local (timezone=auto) ISO timestamps, e.g. "2026-07-16T05:52".
+    var sunriseMinute = isoTimeToMinutes(json.daily.sunrise[0]);
+    var sunsetMinute = isoTimeToMinutes(json.daily.sunset[0]);
+
     console.log('Forecast high/low: ' + forecastHigh + '/' + forecastLow);
     console.log('Forecast condition code: ' + forecastCode);
     console.log('UV Index: ' + uvIndex);
     console.log('Is Night ' + isNight);
+    console.log('Sunrise/sunset minutes: ' + sunriseMinute + '/' + sunsetMinute);
 
     var forecastIcon = getIconForWeatherCode(forecastCode);
 
@@ -52,13 +58,23 @@ function getAndSendWeather(url) {
       'WeatherForecastHighTemp': forecastHigh,
       'WeatherForecastLowTemp': forecastLow,
       'WeatherForecastCondition': forecastIcon,
-      'WeatherUVIndex': uvIndex
+      'WeatherUVIndex': uvIndex,
+      'SettingSunriseMinute': sunriseMinute,
+      'SettingSunsetMinute': sunsetMinute
     };
 
     console.log(JSON.stringify(dictionary));
 
     weatherCommon.sendWeatherToPebble(dictionary);
   });
+}
+
+// Extracts "HH:MM" from an Open-Meteo local ISO timestamp (e.g. "2026-07-16T05:52")
+// and returns minutes since local midnight.
+function isoTimeToMinutes(isoString) {
+  var timePart = isoString.split('T')[1];
+  var parts = timePart.split(':');
+  return (parseInt(parts[0], 10) * 60) + parseInt(parts[1], 10);
 }
 
 function getIconForWeatherCode(code, isNight) {

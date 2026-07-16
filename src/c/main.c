@@ -11,7 +11,7 @@ static void reconfigure_watchface() {
   GRect unobstructed_bounds = layer_get_unobstructed_bounds(window_get_root_layer(main_window));
   
   // Update background color
-  window_set_background_color(main_window, settings.timeBgColor);
+  window_set_background_color(main_window, dynamicSettings.activeBgColor);
 
   // Update modules
   Sidebar_update_layout(unobstructed_bounds);
@@ -23,6 +23,11 @@ static void unobstructed_area_did_change_handler(void *context) {
 }
 
 static void tick_handler(struct tm *tick_time, TimeUnits units_changed) {
+  // re-resolve the active theme (day/night/quiet-time/low-battery) every minute,
+  // since none of those triggers have their own change events on Pebble
+  Settings_updateDynamicSettings();
+  window_set_background_color(main_window, dynamicSettings.activeBgColor);
+
   Sidebar_updateTime(tick_time);
   brutal_clock_tick(tick_time, units_changed);
   Sidebar_redraw();
@@ -31,7 +36,7 @@ static void tick_handler(struct tm *tick_time, TimeUnits units_changed) {
 static void window_load(Window *window) {
   Layer *window_layer = window_get_root_layer(window);
   
-  window_set_background_color(main_window, settings.timeBgColor);
+  window_set_background_color(main_window, dynamicSettings.activeBgColor);
 
   Sidebar_init(window);
   brutal_clock_load(window_layer);

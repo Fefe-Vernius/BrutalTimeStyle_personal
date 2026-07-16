@@ -2,7 +2,7 @@
 #include <pebble.h>
 #include "sidebar_widgets.h"
 
-#define CURRENT_SETTINGS_VERSION 7
+#define CURRENT_SETTINGS_VERSION 8
 
 // persistent storage keys
 #define SETTINGS_PERSIST_KEY 100
@@ -59,6 +59,19 @@ typedef struct {
   bool healthUseDistance;
   bool healthUseRestfulSleep;
   char decimalSeparator;
+
+  // dynamic theme settings
+  bool dynamicThemeEnabled;
+  bool enableNightTheme;
+  bool enableQuietTheme;
+  bool enableLowBattTheme;
+  uint8_t lowBattThreshold; // percent
+
+  GColor nightTimeColor, nightBgColor, nightSidebarColor, nightSidebarTextColor;
+  GColor quietTimeColor, quietBgColor, quietSidebarColor, quietSidebarTextColor;
+  GColor lowBattTimeColor, lowBattBgColor, lowBattSidebarColor, lowBattSidebarTextColor;
+
+  uint16_t sunriseMinute, sunsetMinute; // minutes since local midnight
 } Settings;
 
 // Dynamic settings (calculated at runtime based on currently-selected widgets)
@@ -68,10 +81,51 @@ typedef struct {
   bool enableAutoBatteryWidget;
   bool enableBeats;
   bool enableAltTimeZone;
-  
+
   GColor iconFillColor;
   GColor iconStrokeColor;
+
+  // currently-active theme colors (day palette unless a theme trigger overrides it)
+  GColor activeTimeColor;
+  GColor activeBgColor;
+  GColor activeSidebarColor;
+  GColor activeSidebarTextColor;
 } DynamicSettings;
+
+// Snapshot of the Settings struct as it existed at version 7 (pre dynamic-theme fields).
+// Used only to migrate v7-format persisted data (already in the "new" non-bit-packed layout)
+// into the current Settings struct. Do NOT modify this to match new Settings changes.
+typedef struct {
+  GColor timeColor;
+  GColor timeBgColor;
+  GColor sidebarColor;
+  GColor sidebarTextColor;
+
+  uint8_t languageId;
+  bool showLeadingZero;
+  uint8_t clockFontId;
+  uint8_t shadow;
+
+  bool btVibe;
+  VibeIntervalType hourlyVibe;
+
+  SidebarWidgetType widgets[3];
+  bool sidebarOnLeft;
+  bool useLargeFonts;
+  bool activateDisconnectIcon;
+
+  bool useMetric;
+
+  bool showBatteryPct;
+  bool disableAutobattery;
+
+  char altclockName[8];
+  int altclockOffset;
+
+  bool healthUseDistance;
+  bool healthUseRestfulSleep;
+  char decimalSeparator;
+} SettingsV7;
 
 // Legacy packed settings struct
 // this is now deprecated, and will be removed in the next version
