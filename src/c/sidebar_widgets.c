@@ -322,7 +322,7 @@ void BatteryMeter_draw(GContext* ctx, int yPosition) {
   BatteryChargeState chargeState = battery_state_service_peek();
   uint8_t battery_percent = (chargeState.charge_percent > 0) ? chargeState.charge_percent : 5;
 
-  graphics_context_set_text_color(ctx, settings.sidebarTextColor);
+  graphics_context_set_text_color(ctx, dynamicSettings.activeSidebarTextColor);
 
   char batteryString[6];
   int batteryPositionY = yPosition - 5; // correct for vertical empty space on battery icon
@@ -394,7 +394,7 @@ int DateWidget_getHeight() {
 }
 
 void DateWidget_draw(GContext* ctx, int yPosition) {
-  graphics_context_set_text_color(ctx, settings.sidebarTextColor);
+  graphics_context_set_text_color(ctx, dynamicSettings.activeSidebarTextColor);
 
   // compensate for extra space that appears on the top of the date widget
   yPosition -= (settings.useLargeFonts) ? 10 : 7;
@@ -439,7 +439,7 @@ void DateWidget_draw(GContext* ctx, int yPosition) {
 
 
    // switch back to normal color for the rest
-  graphics_context_set_text_color(ctx, settings.sidebarTextColor);
+  graphics_context_set_text_color(ctx, dynamicSettings.activeSidebarTextColor);
 
   // don't draw the month if we're in compact mode
   if(!SidebarWidgets_useCompactMode) {
@@ -468,7 +468,7 @@ int CurrentWeather_getHeight() {
 }
 
 void CurrentWeather_draw(GContext* ctx, int yPosition) {
-  graphics_context_set_text_color(ctx, settings.sidebarTextColor);
+  graphics_context_set_text_color(ctx, dynamicSettings.activeSidebarTextColor);
 
   if (Weather_currentWeatherIcon) {
     gdraw_command_image_recolor(Weather_currentWeatherIcon, dynamicSettings.iconFillColor, dynamicSettings.iconStrokeColor);
@@ -542,7 +542,7 @@ int WeekNumber_getHeight() {
 }
 
 void WeekNumber_draw(GContext* ctx, int yPosition) {
-  graphics_context_set_text_color(ctx, settings.sidebarTextColor);
+  graphics_context_set_text_color(ctx, dynamicSettings.activeSidebarTextColor);
 
   // note that it draws "above" the y position to correct for
   // the vertical padding
@@ -580,7 +580,7 @@ int Seconds_getHeight() {
 }
 
 void Seconds_draw(GContext* ctx, int yPosition) {
-  graphics_context_set_text_color(ctx, settings.sidebarTextColor);
+  graphics_context_set_text_color(ctx, dynamicSettings.activeSidebarTextColor);
 
   graphics_draw_text(ctx,
                      currentSecondsNum,
@@ -602,7 +602,7 @@ int WeatherForecast_getHeight() {
 }
 
 void WeatherForecast_draw(GContext* ctx, int yPosition) {
-  graphics_context_set_text_color(ctx, settings.sidebarTextColor);
+  graphics_context_set_text_color(ctx, dynamicSettings.activeSidebarTextColor);
 
   if(Weather_forecastWeatherIcon) {
     gdraw_command_image_recolor(Weather_forecastWeatherIcon, dynamicSettings.iconFillColor, dynamicSettings.iconStrokeColor);
@@ -623,7 +623,7 @@ void WeatherForecast_draw(GContext* ctx, int yPosition) {
 
     char tempString[8];
 
-    graphics_context_set_fill_color(ctx, settings.sidebarTextColor);
+    graphics_context_set_fill_color(ctx, dynamicSettings.activeSidebarTextColor);
 
     // in large font mode, omit the degree symbol and move the text
     if(!settings.useLargeFonts) {
@@ -690,7 +690,7 @@ int AltTime_getHeight() {
 }
 
 void AltTime_draw(GContext* ctx, int yPosition) {
-  graphics_context_set_text_color(ctx, settings.sidebarTextColor);
+  graphics_context_set_text_color(ctx, dynamicSettings.activeSidebarTextColor);
 
   graphics_draw_text(ctx,
                      settings.altclockName,
@@ -718,7 +718,7 @@ int UVIndex_getHeight() {
 }
 
 void UVIndex_draw(GContext* ctx, int yPosition) {
-  graphics_context_set_text_color(ctx, settings.sidebarTextColor);
+  graphics_context_set_text_color(ctx, dynamicSettings.activeSidebarTextColor);
 
   char uvString[5];
   
@@ -830,7 +830,7 @@ void StepCounter_draw(GContext* ctx, int yPosition) {
     }
   }
 
-  graphics_context_set_text_color(ctx, settings.sidebarTextColor);
+  graphics_context_set_text_color(ctx, dynamicSettings.activeSidebarTextColor);
 
   graphics_draw_text(ctx,
                      steps_text,
@@ -875,7 +875,7 @@ void SleepTimer_draw(GContext* ctx, int yPosition) {
 
   snprintf(sleep_text, sizeof(sleep_text), "%ih", sleep_hours);
 
-  graphics_context_set_text_color(ctx, settings.sidebarTextColor);
+  graphics_context_set_text_color(ctx, dynamicSettings.activeSidebarTextColor);
   graphics_draw_text(ctx,
                      sleep_text,
                      mdSidebarFont,
@@ -920,7 +920,7 @@ void HeartRate_draw(GContext* ctx, int yPosition) {
 
   snprintf(heart_rate_text, sizeof(heart_rate_text), "%i", heart_rate);
 
-  graphics_context_set_text_color(ctx, settings.sidebarTextColor);
+  graphics_context_set_text_color(ctx, dynamicSettings.activeSidebarTextColor);
   graphics_draw_text(ctx,
                      heart_rate_text,
                      currentSidebarFont,
@@ -939,7 +939,7 @@ int Beats_getHeight() {
 }
 
 void Beats_draw(GContext* ctx, int yPosition) {
-  graphics_context_set_text_color(ctx, settings.sidebarTextColor);
+  graphics_context_set_text_color(ctx, dynamicSettings.activeSidebarTextColor);
 
   graphics_draw_text(ctx,
                      "@",

@@ -254,6 +254,121 @@
     ]
   },
   {
+    "type": "section",
+    "items": [
+      {
+        "type": "heading",
+        "defaultValue": "Dynamic Theme"
+      },
+      {
+        "type": "toggle",
+        "messageKey": "SettingDynamicThemeEnabled",
+        "label": "Enable Dynamic Theme",
+        "description": "Automatically switch color palettes for night, Quiet Time, and low battery. Your Clock/Sidebar colors above are used as the \"Day\" palette.",
+        "defaultValue": false
+      },
+      {
+        "type": "toggle",
+        "messageKey": "SettingEnableNightTheme",
+        "label": "Switch at Night (sunrise/sunset)",
+        "defaultValue": true
+      },
+      {
+        "type": "color",
+        "messageKey": "SettingNightColorTime",
+        "label": "Night Time Color",
+        "defaultValue": "FFFFFF"
+      },
+      {
+        "type": "color",
+        "messageKey": "SettingNightColorBG",
+        "label": "Night Background Color",
+        "defaultValue": "000000"
+      },
+      {
+        "type": "color",
+        "messageKey": "SettingNightColorSidebar",
+        "label": "Night Sidebar Color",
+        "defaultValue": "000038"
+      },
+      {
+        "type": "color",
+        "messageKey": "SettingNightSidebarText",
+        "label": "Night Sidebar Text Color",
+        "defaultValue": "FFFFFF"
+      },
+      {
+        "type": "toggle",
+        "messageKey": "SettingEnableQuietTheme",
+        "label": "Switch during Quiet Time",
+        "defaultValue": true
+      },
+      {
+        "type": "color",
+        "messageKey": "SettingQuietColorTime",
+        "label": "Quiet Time Color",
+        "defaultValue": "AAAAAA"
+      },
+      {
+        "type": "color",
+        "messageKey": "SettingQuietColorBG",
+        "label": "Quiet Time Background Color",
+        "defaultValue": "000000"
+      },
+      {
+        "type": "color",
+        "messageKey": "SettingQuietColorSidebar",
+        "label": "Quiet Time Sidebar Color",
+        "defaultValue": "640464"
+      },
+      {
+        "type": "color",
+        "messageKey": "SettingQuietSidebarText",
+        "label": "Quiet Time Sidebar Text Color",
+        "defaultValue": "FFFFFF"
+      },
+      {
+        "type": "toggle",
+        "messageKey": "SettingEnableLowBattTheme",
+        "label": "Switch on Low Battery",
+        "defaultValue": true
+      },
+      {
+        "type": "slider",
+        "messageKey": "SettingLowBattThreshold",
+        "label": "Low Battery Threshold (%)",
+        "defaultValue": 20,
+        "min": 5,
+        "max": 50,
+        "step": 5
+      },
+      {
+        "type": "color",
+        "messageKey": "SettingLowBattColorTime",
+        "label": "Low Battery Time Color",
+        "defaultValue": "FF0000"
+      },
+      {
+        "type": "color",
+        "messageKey": "SettingLowBattColorBG",
+        "label": "Low Battery Background Color",
+        "defaultValue": "000000"
+      },
+      {
+        "type": "color",
+        "messageKey": "SettingLowBattColorSidebar",
+        "label": "Low Battery Sidebar Color",
+        "defaultValue": "FF0038"
+      },
+      {
+        "type": "color",
+        "messageKey": "SettingLowBattSidebarText",
+        "label": "Low Battery Sidebar Text Color",
+        "defaultValue": "FFFFFF"
+      }
+    ]
+  },
+  {
     "type": "submit",
     "defaultValue": "Save Settings"
   }

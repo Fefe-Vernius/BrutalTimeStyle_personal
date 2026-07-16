@@ -213,7 +213,7 @@ void updateRoundSidebarLeft(Layer *l, GContext* ctx) {
 void drawRoundSidebar(GContext* ctx, GRect bgBounds, SidebarWidgetType widgetType, int widgetXOffset) {
   SidebarWidgets_updateFonts();
 
-  graphics_context_set_fill_color(ctx, settings.sidebarColor);
+  graphics_context_set_fill_color(ctx, dynamicSettings.activeSidebarColor);
 
   graphics_fill_radial(ctx,
                        bgBounds,
@@ -240,10 +240,10 @@ void updateRectSidebar(Layer *l, GContext* ctx) {
 
   SidebarWidgets_updateFonts();
 
-  graphics_context_set_fill_color(ctx, settings.sidebarColor);
+  graphics_context_set_fill_color(ctx, dynamicSettings.activeSidebarColor);
   graphics_fill_rect(ctx, layer_get_bounds(l), 0, GCornerNone);
 
-  graphics_context_set_text_color(ctx, settings.sidebarTextColor);
+  graphics_context_set_text_color(ctx, dynamicSettings.activeSidebarTextColor);
 
   bool showDisconnectIcon = false;
   bool showAutoBattery = isAutoBatteryShown();

@@ -69,7 +69,26 @@
       "WeatherUseNightIcon",
       "SettingWidget0ID",
       "SettingWidget1ID",
-      "SettingWidget2ID"
+      "SettingWidget2ID",
+      "SettingDynamicThemeEnabled",
+      "SettingEnableNightTheme",
+      "SettingEnableQuietTheme",
+      "SettingEnableLowBattTheme",
+      "SettingLowBattThreshold",
+      "SettingNightColorTime",
+      "SettingNightColorBG",
+      "SettingNightColorSidebar",
+      "SettingNightSidebarText",
+      "SettingQuietColorTime",
+      "SettingQuietColorBG",
+      "SettingQuietColorSidebar",
+      "SettingQuietSidebarText",
+      "SettingLowBattColorTime",
+      "SettingLowBattColorBG",
+      "SettingLowBattColorSidebar",
+      "SettingLowBattSidebarText",
+      "SettingSunriseMinute",
+      "SettingSunsetMinute"
     ],
     "resources": {
       "media": [

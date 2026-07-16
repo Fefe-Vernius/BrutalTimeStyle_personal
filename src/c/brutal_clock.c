@@ -761,8 +761,8 @@ void brutal_clock_update_layout(GRect new_bounds) {
 void
 brutal_clock_update_settings()
 {
-  config_bg = settings.timeBgColor;
-  config_fg = settings.timeColor;
+  config_bg = dynamicSettings.activeBgColor;
+  config_fg = dynamicSettings.activeTimeColor;
   opacity = 255;
 
   update_big_digit_size(s_hours_scale_x, s_hours_scale_y); // Update s_bigh and s_bigw

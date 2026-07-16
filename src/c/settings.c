@@ -38,6 +38,32 @@ void Settings_loadFromStorage() {
   settings.showBatteryPct = true;
   settings.sidebarOnLeft = false;
 
+  // dynamic theme defaults (feature is opt-in via dynamicThemeEnabled)
+  settings.dynamicThemeEnabled = false;
+  settings.enableNightTheme = true;
+  settings.enableQuietTheme = true;
+  settings.enableLowBattTheme = true;
+  settings.lowBattThreshold = 20;
+
+  settings.nightTimeColor = GColorWhite;
+  settings.nightBgColor = GColorBlack;
+  settings.nightSidebarColor = GColorOxfordBlue;
+  settings.nightSidebarTextColor = GColorWhite;
+
+  settings.quietTimeColor = GColorLightGray;
+  settings.quietBgColor = GColorBlack;
+  settings.quietSidebarColor = GColorImperialPurple;
+  settings.quietSidebarTextColor = GColorWhite;
+
+  settings.lowBattTimeColor = GColorRed;
+  settings.lowBattBgColor = GColorBlack;
+  settings.lowBattSidebarColor = GColorFolly;
+  settings.lowBattSidebarTextColor = GColorWhite;
+
+  // plausible fallback range until the first weather-driven sunrise/sunset update arrives
+  settings.sunriseMinute = 360;  // 06:00
+  settings.sunsetMinute = 1200;  // 20:00
+
   // to correct settings migration bug (settings key v6), we must do another migration (nooooooooooo)
   if (persist_exists(SETTINGS_PERSIST_KEY)) {
     int version = 0;
@@ -45,10 +71,10 @@ void Settings_loadFromStorage() {
     if (persist_exists(SETTINGS_VERSION_PERSIST_KEY)) {
       version = persist_read_int(SETTINGS_VERSION_PERSIST_KEY);
 
-      if (version < CURRENT_SETTINGS_VERSION) {
+      if (version < 7) {
         LegacyStoredSettings s;
         persist_read_data(SETTINGS_PERSIST_KEY, &s, sizeof(s));
-        
+
         // Do a field-by-field copy to migrate settings.
         settings.timeColor = s.timeColor;
         settings.timeBgColor = s.timeBgColor;
@@ -76,10 +102,44 @@ void Settings_loadFromStorage() {
         // shadow setting is new, default to 0
         settings.shadow = 0;
 
-        // re-save in new v7 format
+        // re-save in current format
+        Settings_saveToStorage();
+      } else if (version < CURRENT_SETTINGS_VERSION) {
+        // v7 data is already in the "new" (non-bit-packed) Settings layout, just without the
+        // dynamic-theme fields appended in v8 -- read it into the matching-size v7 snapshot
+        // struct and copy field-by-field, so the trailing new fields keep the defaults set above.
+        SettingsV7 s;
+        persist_read_data(SETTINGS_PERSIST_KEY, &s, sizeof(s));
+
+        settings.timeColor = s.timeColor;
+        settings.timeBgColor = s.timeBgColor;
+        settings.sidebarColor = s.sidebarColor;
+        settings.sidebarTextColor = s.sidebarTextColor;
+        settings.languageId = s.languageId;
+        settings.showLeadingZero = s.showLeadingZero;
+        settings.clockFontId = s.clockFontId;
+        settings.shadow = s.shadow;
+        settings.btVibe = s.btVibe;
+        settings.hourlyVibe = s.hourlyVibe;
+        settings.widgets[0] = s.widgets[0];
+        settings.widgets[1] = s.widgets[1];
+        settings.widgets[2] = s.widgets[2];
+        settings.sidebarOnLeft = s.sidebarOnLeft;
+        settings.useLargeFonts = s.useLargeFonts;
+        settings.activateDisconnectIcon = s.activateDisconnectIcon;
+        settings.useMetric = s.useMetric;
+        settings.showBatteryPct = s.showBatteryPct;
+        settings.disableAutobattery = s.disableAutobattery;
+        strncpy(settings.altclockName, s.altclockName, sizeof(settings.altclockName));
+        settings.altclockOffset = s.altclockOffset;
+        settings.healthUseDistance = s.healthUseDistance;
+        settings.healthUseRestfulSleep = s.healthUseRestfulSleep;
+        settings.decimalSeparator = s.decimalSeparator;
+
+        // re-save in current (v8) format
         Settings_saveToStorage();
       } else {
-        // v7 settings: load directly via single persist read
+        // current-version settings: load directly via single persist read
         persist_read_data(SETTINGS_PERSIST_KEY, &settings, sizeof(settings));
         settings.altclockName[sizeof(settings.altclockName)-1] = '\0';
       }
@@ -138,10 +198,45 @@ void Settings_updateDynamicSettings() {
     }
   }
 
-  // if the sidebar is black, use inverted colors for icons
-  if(gcolor_equal(settings.sidebarColor, GColorBlack)) {
+  // resolve which theme palette is currently active (fixed priority:
+  // low battery > quiet time > night/day), and fall back to the Day palette
+  // (settings.timeColor/timeBgColor/sidebarColor/sidebarTextColor) otherwise
+  dynamicSettings.activeTimeColor = settings.timeColor;
+  dynamicSettings.activeBgColor = settings.timeBgColor;
+  dynamicSettings.activeSidebarColor = settings.sidebarColor;
+  dynamicSettings.activeSidebarTextColor = settings.sidebarTextColor;
+
+  if(settings.dynamicThemeEnabled) {
+    if(settings.enableLowBattTheme &&
+       battery_state_service_peek().charge_percent <= settings.lowBattThreshold) {
+      dynamicSettings.activeTimeColor = settings.lowBattTimeColor;
+      dynamicSettings.activeBgColor = settings.lowBattBgColor;
+      dynamicSettings.activeSidebarColor = settings.lowBattSidebarColor;
+      dynamicSettings.activeSidebarTextColor = settings.lowBattSidebarTextColor;
+    } else if(settings.enableQuietTheme && quiet_time_is_active()) {
+      dynamicSettings.activeTimeColor = settings.quietTimeColor;
+      dynamicSettings.activeBgColor = settings.quietBgColor;
+      dynamicSettings.activeSidebarColor = settings.quietSidebarColor;
+      dynamicSettings.activeSidebarTextColor = settings.quietSidebarTextColor;
+    } else if(settings.enableNightTheme) {
+      time_t now = time(NULL);
+      struct tm *t = localtime(&now);
+      int nowMinute = t->tm_hour * 60 + t->tm_min;
+      bool isDaytime = (nowMinute >= settings.sunriseMinute && nowMinute < settings.sunsetMinute);
+
+      if(!isDaytime) {
+        dynamicSettings.activeTimeColor = settings.nightTimeColor;
+        dynamicSettings.activeBgColor = settings.nightBgColor;
+        dynamicSettings.activeSidebarColor = settings.nightSidebarColor;
+        dynamicSettings.activeSidebarTextColor = settings.nightSidebarTextColor;
+      }
+    }
+  }
+
+  // if the active sidebar color is black, use inverted colors for icons
+  if(gcolor_equal(dynamicSettings.activeSidebarColor, GColorBlack)) {
     dynamicSettings.iconFillColor = GColorBlack;
-    dynamicSettings.iconStrokeColor = settings.sidebarTextColor;
+    dynamicSettings.iconStrokeColor = dynamicSettings.activeSidebarTextColor;
   } else {
     dynamicSettings.iconFillColor = GColorWhite;
     dynamicSettings.iconStrokeColor = GColorBlack;
